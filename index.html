@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nytheris — Kommandon & Info</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;900&family=Spectral:ital,wght@0,400;0,600;1,400&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --void: #100b0c;
+    --void-2: #1a1214;
+    --bone: #e8e1d4;
+    --bone-dim: #b6aa9a;
+    --blood: #9c2b34;
+    --blood-bright: #d8434b;
+    --ember: #c9762f;
+    --moss: #3c4a36;
+    --discord: #5b6fd6;
+    --line: rgba(232,225,212,0.12);
+  }
+
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  button{ font:inherit; border:none; background:none; cursor:pointer; color:inherit; }
+
+  body{
+    background: var(--void);
+    color: var(--bone);
+    font-family: 'Spectral', serif;
+    line-height: 1.65;
+    overflow-x:hidden;
+  }
+
+  body::before{
+    content:"";
+    position:fixed;
+    inset:0;
+    background:
+      radial-gradient(circle at 15% 10%, rgba(156,43,52,0.16), transparent 45%),
+      radial-gradient(circle at 85% 25%, rgba(60,74,54,0.18), transparent 50%),
+      radial-gradient(circle at 50% 95%, rgba(201,118,47,0.08), transparent 55%);
+    pointer-events:none;
+    z-index:0;
+  }
+
+  h1,h2,.eyebrow{
+    font-family:'Big Shoulders Display', sans-serif;
+    text-transform:uppercase;
+    letter-spacing:0.02em;
+  }
+  .mono{font-family:'JetBrains Mono', monospace;}
+  a{color:var(--blood-bright); text-decoration:none;}
+
+  /* NAV */
+  header{
+    position:sticky; top:0; z-index:50;
+    background:rgba(16,11,12,0.88);
+    backdrop-filter: blur(10px);
+    border-bottom:1px solid var(--line);
+  }
+  .nav-wrap{
+    max-width:1180px; margin:0 auto;
+    display:flex; align-items:center; justify-content:space-between;
+    padding:16px 28px;
+  }
+  .logo{
+    font-family:'Big Shoulders Display', sans-serif;
+    font-weight:900; font-size:1.6rem; letter-spacing:0.03em;
+    color:var(--bone); display:flex; align-items:center; gap:10px;
+  }
+  .logo span{color:var(--blood-bright);}
+  nav ul{ display:flex; gap:28px; list-style:none; align-items:center;}
+  nav a{
+    color:var(--bone-dim);
+    font-family:'JetBrains Mono', monospace;
+    font-size:0.82rem; text-transform:uppercase; letter-spacing:0.08em;
+    transition:color .2s; position:relative;
+  }
+  nav a:hover{color:var(--blood-bright);}
+  nav a::after{
+    content:""; position:absolute; left:0; bottom:-6px;
+    width:0%; height:2px; background:var(--blood-bright); transition:width .25s;
+  }
+  nav a:hover::after{width:100%;}
+  .discord-link{
+    display:flex; align-items:center; gap:8px;
+    background:rgba(91,111,214,0.15);
+    border:1px solid rgba(91,111,214,0.4);
+    padding:8px 16px; border-radius:30px;
+    color:#aab4ee !important;
+    transition: background .2s, transform .15s, box-shadow .2s;
+  }
+  .discord-link:hover{
+    background:rgba(91,111,214,0.28);
+    transform:translateY(-1px);
+    box-shadow:0 6px 16px rgba(91,111,214,0.25);
+  }
+  .discord-link::after{display:none;}
+  .discord-link svg{width:16px; height:16px; fill:#aab4ee;}
+
+  .nav-toggle{display:none;}
+
+  /* HERO */
+  .hero{
+    position:relative; z-index:1;
+    max-width:1180px; margin:0 auto;
+    padding:100px 28px 70px;
+    text-align:center;
+  }
+  .eyebrow{
+    font-size:0.78rem; letter-spacing:0.18em; color:var(--ember);
+    margin-bottom:16px; display:inline-block;
+  }
+  .hero h1{
+    font-size:clamp(2.6rem, 6vw, 4.4rem);
+    font-weight:900; line-height:0.97; color:var(--bone);
+  }
+  .hero h1 em{ font-style:normal; color:var(--blood-bright); }
+  .hero p{
+    margin:20px auto 0; font-size:1.1rem; color:var(--bone-dim);
+    max-width:560px;
+  }
+
+  /* FILTER BAR */
+  .filter-bar{
+    position:relative; z-index:1;
+    max-width:1180px; margin:0 auto;
+    padding:0 28px 50px;
+    display:flex; gap:10px; flex-wrap:wrap; justify-content:center;
+  }
+  .filter-btn{
+    font-family:'JetBrains Mono', monospace;
+    font-size:0.78rem; text-transform:uppercase; letter-spacing:0.06em;
+    padding:9px 18px; border-radius:30px;
+    border:1px solid var(--line);
+    background:transparent; color:var(--bone-dim);
+    cursor:pointer; transition: all .2s;
+  }
+  .filter-btn:hover{border-color:var(--ember); color:var(--ember);}
+  .filter-btn.active{
+    background:var(--blood-bright); border-color:var(--blood-bright); color:var(--void);
+  }
+
+  /* COMMAND GRID */
+  main{
+    position:relative; z-index:1;
+    max-width:1180px; margin:0 auto;
+    padding:0 28px 100px;
+  }
+  .cmd-grid{
+    display:grid;
+    grid-template-columns:repeat(3, 1fr);
+    gap:22px;
+  }
+  .cmd-card{
+    background:var(--void-2);
+    border:1px solid var(--line);
+    border-radius:8px;
+    padding:28px 26px;
+    transition: border-color .2s, transform .2s;
+    display:flex; flex-direction:column;
+  }
+  .cmd-card:hover{ border-color:var(--ember); transform:translateY(-4px); }
+  .cmd-card.hidden{ display:none; }
+
+  .cmd-top{ display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:16px;}
+  .cmd-tag{
+    font-family:'JetBrains Mono', monospace; font-size:1.02rem;
+    color:var(--ember); background:rgba(201,118,47,0.1);
+    padding:6px 12px; border-radius:4px; display:inline-block;
+  }
+  .cat-pill{
+    font-family:'JetBrains Mono', monospace; font-size:0.65rem;
+    color:var(--bone-dim); letter-spacing:0.06em; text-transform:uppercase;
+    border:1px solid var(--line); padding:4px 10px; border-radius:30px;
+    white-space:nowrap;
+  }
+  .cmd-card h3{
+    font-size:1.25rem; color:var(--bone); margin-bottom:10px;
+    font-weight:600;
+  }
+  .cmd-card p{ color:var(--bone-dim); font-size:0.96rem; flex-grow:1;}
+  .cmd-card .limit{
+    margin-top:16px; font-family:'JetBrains Mono', monospace; font-size:0.72rem;
+    color:var(--blood-bright); letter-spacing:0.05em;
+  }
+  .cmd-icon{
+    width:38px; height:38px; border-radius:8px;
+    display:flex; align-items:center; justify-content:center;
+    flex-shrink:0;
+  }
+  .cmd-icon svg{ width:20px; height:20px; }
+  .cmd-card[data-cat="pvp"] .cmd-icon{ background:rgba(216,67,75,0.14); }
+  .cmd-card[data-cat="pvp"] .cmd-icon svg{ fill:var(--blood-bright); }
+  .cmd-card[data-cat="bas"] .cmd-icon{ background:rgba(60,74,54,0.3); }
+  .cmd-card[data-cat="bas"] .cmd-icon svg{ fill:#9db28f; }
+  .cmd-card[data-cat="ekonomi"] .cmd-icon{ background:rgba(201,118,47,0.14); }
+  .cmd-card[data-cat="ekonomi"] .cmd-icon svg{ fill:var(--ember); }
+  .cmd-card[data-cat="server"] .cmd-icon{ background:rgba(91,111,214,0.16); }
+  .cmd-card[data-cat="server"] .cmd-icon svg{ fill:var(--discord); }
+  .cmd-usage{
+    margin-top:16px; padding-top:14px; border-top:1px solid var(--line);
+    font-family:'JetBrains Mono', monospace; font-size:0.74rem;
+    color:var(--bone-dim); letter-spacing:0.02em;
+  }
+  .cmd-usage b{ color:var(--ember); font-weight:600; }
+
+  /* color accents per category */
+  .cmd-card[data-cat="pvp"]{ border-left:3px solid var(--blood-bright); }
+  .cmd-card[data-cat="bas"]{ border-left:3px solid var(--moss); }
+  .cmd-card[data-cat="ekonomi"]{ border-left:3px solid var(--ember); }
+  .cmd-card[data-cat="server"]{ border-left:3px solid var(--discord); }
+
+  /* placeholder card for future commands */
+  .cmd-card.placeholder{
+    border-style:dashed; align-items:center; justify-content:center;
+    text-align:center; color:var(--bone-dim); opacity:0.5;
+  }
+  .cmd-card.placeholder .mono{ font-size:0.78rem; }
+
+  /* DISCORD CTA BLOCK */
+  .discord-cta{
+    margin-top:80px;
+    background: linear-gradient(135deg, rgba(91,111,214,0.14), rgba(60,74,54,0.1));
+    border:1px solid rgba(91,111,214,0.35);
+    border-radius:10px;
+    padding:46px;
+    display:flex; align-items:center; justify-content:space-between;
+    gap:30px; flex-wrap:wrap;
+  }
+  .discord-cta h2{
+    font-size:1.8rem; color:var(--bone); margin-bottom:8px;
+  }
+  .discord-cta p{ color:var(--bone-dim); max-width:420px; }
+  .btn-discord{
+    font-family:'JetBrains Mono', monospace; font-size:0.85rem;
+    text-transform:uppercase; letter-spacing:0.08em;
+    background:var(--discord); color:#fff;
+    padding:15px 28px; border-radius:6px;
+    display:flex; align-items:center; gap:10px;
+    transition: transform .15s, box-shadow .15s;
+  }
+  .btn-discord:hover{ transform:translateY(-2px); box-shadow:0 10px 26px rgba(91,111,214,0.4); }
+  .btn-discord svg{ width:20px; height:20px; fill:#fff; }
+
+  footer{
+    position:relative; z-index:1; text-align:center;
+    padding:50px 28px 46px; color:var(--bone-dim);
+    font-family:'JetBrains Mono', monospace; font-size:0.78rem;
+    letter-spacing:0.05em; border-top:1px solid var(--line);
+  }
+  footer span{ color:var(--blood-bright); }
+
+  /* DISCORD MODAL */
+  .modal-overlay{
+    position:fixed; inset:0; z-index:100;
+    background:rgba(8,5,6,0.72);
+    backdrop-filter: blur(4px);
+    display:flex; align-items:center; justify-content:center;
+    padding:24px;
+    opacity:0; pointer-events:none;
+    transition: opacity .2s ease;
+  }
+  .modal-overlay.open{ opacity:1; pointer-events:auto; }
+  .modal-box{
+    background:var(--void-2);
+    border:1px solid rgba(91,111,214,0.35);
+    border-radius:12px;
+    max-width:380px; width:100%;
+    padding:34px 30px 28px;
+    text-align:center;
+    transform:translateY(14px) scale(.97);
+    transition: transform .22s ease;
+    box-shadow: 0 30px 60px rgba(0,0,0,0.5);
+  }
+  .modal-overlay.open .modal-box{ transform:translateY(0) scale(1); }
+  .modal-icon{
+    width:54px; height:54px; margin:0 auto 18px;
+    border-radius:50%;
+    background:rgba(91,111,214,0.16);
+    display:flex; align-items:center; justify-content:center;
+    position:relative;
+  }
+  .modal-icon::after{
+    content:"";
+    position:absolute; inset:-6px;
+    border-radius:50%;
+    border:1px solid rgba(91,111,214,0.35);
+    animation: ring 2.2s ease-out infinite;
+  }
+  @keyframes ring{
+    0%{ transform:scale(0.85); opacity:0.8; }
+    100%{ transform:scale(1.25); opacity:0; }
+  }
+  .modal-icon svg{ width:28px; height:28px; fill:var(--discord); position:relative; z-index:1; }
+  .modal-box h3{
+    font-family:'Big Shoulders Display', sans-serif;
+    text-transform:uppercase; letter-spacing:0.02em;
+    font-size:1.4rem; color:var(--bone); margin-bottom:10px;
+  }
+  .modal-box p{
+    color:var(--bone-dim); font-size:0.95rem; line-height:1.55;
+    margin-bottom:26px;
+  }
+  .modal-box p span{ color:var(--bone); }
+  .modal-actions{ display:flex; gap:12px; }
+  .modal-actions button, .modal-actions a{
+    flex:1; font-family:'JetBrains Mono', monospace;
+    font-size:0.78rem; text-transform:uppercase; letter-spacing:0.06em;
+    padding:13px 14px; border-radius:6px;
+    border:1px solid var(--line); cursor:pointer;
+    transition: all .15s; text-decoration:none;
+  }
+  .modal-cancel{ background:transparent; color:var(--bone-dim); }
+  .modal-cancel:hover{ border-color:var(--bone-dim); color:var(--bone); }
+  .modal-confirm{
+    background:var(--discord); color:#fff; border-color:var(--discord);
+    display:flex; align-items:center; justify-content:center; gap:8px;
+  }
+  .modal-confirm:hover{ box-shadow:0 8px 22px rgba(91,111,214,0.4); transform:translateY(-1px); }
+
+  @media (max-width: 880px){
+    .cmd-grid{ grid-template-columns:repeat(2,1fr); }
+    .discord-cta{ flex-direction:column; text-align:center; }
+    nav ul{
+      position:fixed; top:64px; right:0; flex-direction:column;
+      background:var(--void-2); width:230px; padding:20px; gap:18px;
+      border-left:1px solid var(--line); border-bottom:1px solid var(--line);
+      transform:translateX(110%); transition:transform .25s ease;
+    }
+    nav ul.open{ transform:translateX(0); }
+    .nav-toggle{
+      display:block; background:none; border:1px solid var(--line); color:var(--bone);
+      font-family:'JetBrains Mono', monospace; padding:8px 12px; border-radius:4px; cursor:pointer;
+    }
+    .discord-link{ margin-top:6px; }
+  }
+  @media (max-width:560px){
+    .cmd-grid{ grid-template-columns:1fr; }
+  }
+  @media (prefers-reduced-motion: reduce){
+    .modal-icon::after{ animation:none; }
+    html{ scroll-behavior:auto; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="nav-wrap">
+    <div class="logo"><span>♥</span>NYTHERIS</div>
+    <button class="nav-toggle" id="navToggle">MENY</button>
+    <nav>
+      <ul id="navList">
+        <li><a href="#kommandon">Kommandon</a></li>
+        <li><button type="button" class="discord-link discord-trigger">
+          <svg viewBox="0 0 24 24"><path d="M20.3 5.3A18 18 0 0 0 15.7 4l-.3.6a13 13 0 0 1 4 1.6c-1.7-.8-3.4-1.4-5.2-1.6a13 13 0 0 0-4.4 0c-1.8.2-3.5.8-5.2 1.6a13 13 0 0 1 4-1.6L8.3 4a18 18 0 0 0-4.6 1.3C1 9.7.3 14 .6 18.2a18 18 0 0 0 5.4 2.7l.7-1.1a12 12 0 0 1-2-1c.2-.1.3-.2.5-.3 3.9 1.8 8.1 1.8 12 0l.5.3a12 12 0 0 1-2 1l.7 1.1a18 18 0 0 0 5.4-2.7c.4-4.9-.8-9.1-2.8-12.9ZM8.6 15.4c-1 0-1.8-.9-1.8-2s.8-2 1.8-2 1.9.9 1.8 2c0 1.1-.8 2-1.8 2Zm6.8 0c-1 0-1.8-.9-1.8-2s.8-2 1.8-2 1.9.9 1.8 2c0 1.1-.8 2-1.8 2Z"/></svg>
+          Discord
+        </button></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<section class="hero">
+  <span class="eyebrow">SERVERGUIDE</span>
+  <h1>ALLA KOMMANDON.<br>EN <em>PLATS.</em></h1>
+  <p>Allt du behöver för att klara dig på Nytheris — från att hitta din första bas till att stjäla ett hjärta. Listan växer, så kolla in den igen senare.</p>
+</section>
+
+<div class="filter-bar">
+  <button class="filter-btn active" data-filter="all">Alla</button>
+  <button class="filter-btn" data-filter="bas">Bas & resor</button>
+  <button class="filter-btn" data-filter="pvp">PVP</button>
+  <button class="filter-btn" data-filter="ekonomi">Ekonomi</button>
+  <button class="filter-btn" data-filter="server">Server</button>
+</div>
+
+<main id="kommandon">
+  <div class="cmd-grid" id="cmdGrid">
+
+    <!-- BAS & RESOR -->
+    <div class="cmd-card" data-cat="bas">
+      <div class="cmd-top">
+        <div style="display:flex; align-items:center; gap:14px;">
+          <div class="cmd-icon"><svg viewBox="0 0 24 24"><path d="M12 2 2 7v10l10 5 10-5V7L12 2Zm0 2.2 7 3.5L12 11l-7-3.3L12 4.2ZM4 9l7 3.5v7.3L4 16.3V9Zm9 10.8v-7.3l7-3.5v7.3l-7 3.5Z"/></svg></div>
+          <span class="cmd-tag mono">/spawn</span>
+        </div>
+        <span class="cat-pill">Bas & resor</span>
+      </div>
+      <h3>Till spawn</h3>
+      <p>Teleporterar dig direkt tillbaka till serverns spawn-punkt — startplatsen alla kommer tillbaka till.</p>
+      <div class="cmd-usage"><b>Kommando</b> · /spawn</div>
+    </div>
+
+    <div class="cmd-card" data-cat="bas">
+      <div class="cmd-top">
+        <div style="display:flex; align-items:center; gap:14px;">
+          <div class="cmd-icon"><svg viewBox="0 0 24 24"><path d="M12 2C8 6 6 9.5 6 12.8 6 17.3 8.7 21 12 21s6-3.7 6-8.2C18 9.5 16 6 12 2Zm0 16.5c-2 0-3.6-2.1-3.6-5 0-2.2 1.3-4.3 3.6-7 2.3 2.7 3.6 4.8 3.6 7 0 2.9-1.6 5-3.6 5Z"/></svg></div>
+          <span class="cmd-tag mono">/rtp</span>
+        </div>
+        <span class="cat-pill">Bas & resor</span>
+      </div>
+      <h3>Random Teleport</h3>
+      <p>Skickar dig till en slumpmässig, orörd plats i världen. Bästa sättet att hitta mark att bygga din bas på.</p>
+      <div class="cmd-usage"><b>Kommando</b> · /rtp</div>
+    </div>
+
+    <div class="cmd-card" data-cat="bas">
+      <div class="cmd-top">
+        <div style="display:flex; align-items:center; gap:14px;">
+          <div class="cmd-icon"><svg viewBox="0 0 24 24"><path d="M12 3 2 11h2v9h6v-6h4v6h6v-9h2L12 3Z"/></svg></div>
+          <span class="cmd-tag mono">/home</span>
+        </div>
+        <span class="cat-pill">Bas & resor</span>
+      </div>
+      <h3>Dina hem</h3>
+      <p>Spara och teleportera dig till dina egna platser — baser, gruvor eller gömställen.</p>
+      <div class="cmd-usage"><b>Kommando</b> · /home <span style="opacity:.6">[namn]</span> &nbsp;·&nbsp; /sethome <span style="opacity:.6">[namn]</span></div>
+      <p class="limit">MAX 5 HEM PER SPELARE</p>
+    </div>
+
+    <!-- PVP -->
+    <div class="cmd-card" data-cat="pvp">
+      <div class="cmd-top">
+        <div style="display:flex; align-items:center; gap:14px;">
+          <div class="cmd-icon"><svg viewBox="0 0 24 24"><path d="M12 21 1.6 11.1C-1.3 8.2-1.3 3.7 1.6 1.6 4.2-.3 7.8.3 9.9 2.7L12 5l2.1-2.3c2.1-2.4 5.7-3 8.3-1.1 2.9 2.1 2.9 6.6 0 9.5L12 21Z"/></svg></div>
+          <span class="cmd-tag mono">/bounty</span>
+        </div>
+        <span class="cat-pill">PVP</span>
+      </div>
+      <h3>Prisjägare</h3>
+      <p>Sätt ett pris i serverpengar på en annan spelares huvud, eller jaga de mest eftersökta spelarna för en utbetalning.</p>
+      <div class="cmd-usage"><b>Kommando</b> · /bounty set <span style="opacity:.6">[spelare] [belopp]</span></div>
+    </div>
+
+    <div class="cmd-card" data-cat="pvp">
+      <div class="cmd-top">
+        <div style="display:flex; align-items:center; gap:14px;">
+          <div class="cmd-icon"><svg viewBox="0 0 24 24"><path d="M12 21 1.6 11.1C-1.3 8.2-1.3 3.7 1.6 1.6 4.2-.3 7.8.3 9.9 2.7L12 5l2.1-2.3c2.1-2.4 5.7-3 8.3-1.1 2.9 2.1 2.9 6.6 0 9.5L12 21Z"/></svg></div>
+          <span class="cmd-tag mono">/heart take</span>
+        </div>
+        <span class="cat-pill">PVP</span>
+      </div>
+      <h3>Ta ut hjärta</h3>
+      <p>Ta ut ett av dina hjärtan ur kroppen som ett fysiskt föremål du kan bära med dig, handla med eller skydda i en kista.</p>
+      <div class="cmd-usage"><b>Kommando</b> · /heart take</div>
+    </div>
+
+    <!-- EKONOMI -->
+    <div class="cmd-card" data-cat="ekonomi">
+      <div class="cmd-top">
+        <div style="display:flex; align-items:center; gap:14px;">
+          <div class="cmd-icon"><svg viewBox="0 0 24 24"><path d="M3 7h18v3H3V7Zm0 5h18v3H3v-3Zm14-9 3 3h-3V3Zm-9 16 3 2v-2H8Z"/></svg></div>
+          <span class="cmd-tag mono">/shop</span>
+        </div>
+        <span class="cat-pill">Ekonomi</span>
+      </div>
+      <h3>Butiken</h3>
+      <p>Öppnar serverns inbyggda butik där du kan spendera intjänade pengar på block, verktyg och annan utrustning.</p>
+      <div class="cmd-usage"><b>Kommando</b> · /shop</div>
+    </div>
+
+    <div class="cmd-card" data-cat="ekonomi">
+      <div class="cmd-top">
+        <div style="display:flex; align-items:center; gap:14px;">
+          <div class="cmd-icon"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm.8 16.6v1.2h-1.6v-1.2c-1.8-.2-3.1-1.2-3.2-3h1.9c.1.8.8 1.4 2 1.4 1.1 0 1.9-.5 1.9-1.4 0-.8-.6-1.2-2.1-1.6-2-.5-3.4-1.2-3.4-3.1 0-1.5 1.2-2.6 2.9-2.9V5.8h1.6V7c1.6.3 2.7 1.3 2.8 2.8h-1.9c-.1-.7-.7-1.2-1.7-1.2-1 0-1.7.5-1.7 1.2 0 .7.6 1.1 2 1.4 2.2.5 3.5 1.3 3.5 3.2 0 1.6-1.2 2.8-3 3.2Z"/></svg></div>
+          <span class="cmd-tag mono">/bal</span>
+        </div>
+        <span class="cat-pill">Ekonomi</span>
+      </div>
+      <h3>Din balans</h3>
+      <p>Visar hur mycket serverpengar du har på kontot just nu. Lägg till ett spelarnamn för att kolla någon annans saldo.</p>
+      <div class="cmd-usage"><b>Kommando</b> · /bal <span style="opacity:.6">[spelare]</span></div>
+    </div>
+
+    <div class="cmd-card" data-cat="ekonomi">
+      <div class="cmd-top">
+        <div style="display:flex; align-items:center; gap:14px;">
+          <div class="cmd-icon"><svg viewBox="0 0 24 24"><path d="M4 21V11h3v10H4Zm6.5 0V6h3v15h-3ZM17 21V14h3v7h-3Z"/></svg></div>
+          <span class="cmd-tag mono">/baltop</span>
+        </div>
+        <span class="cat-pill">Ekonomi</span>
+      </div>
+      <h3>Topplistan</h3>
+      <p>Visar vilka spelare som har mest serverpengar just nu — se var du ligger i jakten på toppen.</p>
+      <div class="cmd-usage"><b>Kommando</b> · /baltop</div>
+    </div>
+
+    <!-- SERVER -->
+    <div class="cmd-card" data-cat="server">
+      <div class="cmd-top">
+        <div style="display:flex; align-items:center; gap:14px;">
+          <div class="cmd-icon"><svg viewBox="0 0 24 24"><path d="M20.3 5.3A18 18 0 0 0 15.7 4l-.3.6a13 13 0 0 1 4 1.6c-1.7-.8-3.4-1.4-5.2-1.6a13 13 0 0 0-4.4 0c-1.8.2-3.5.8-5.2 1.6a13 13 0 0 1 4-1.6L8.3 4a18 18 0 0 0-4.6 1.3C1 9.7.3 14 .6 18.2a18 18 0 0 0 5.4 2.7l.7-1.1a12 12 0 0 1-2-1c.2-.1.3-.2.5-.3 3.9 1.8 8.1 1.8 12 0l.5.3a12 12 0 0 1-2 1l.7 1.1a18 18 0 0 0 5.4-2.7c.4-4.9-.8-9.1-2.8-12.9ZM8.6 15.4c-1 0-1.8-.9-1.8-2s.8-2 1.8-2 1.9.9 1.8 2c0 1.1-.8 2-1.8 2Zm6.8 0c-1 0-1.8-.9-1.8-2s.8-2 1.8-2 1.9.9 1.8 2c0 1.1-.8 2-1.8 2Z"/></svg></div>
+          <span class="cmd-tag mono">/discord</span>
+        </div>
+        <span class="cat-pill">Server</span>
+      </div>
+      <h3>Discord-länk</h3>
+      <p>Skriv kommandot i spelet för att direkt få upp en klickbar länk till serverns Discord i chatten.</p>
+      <div class="cmd-usage"><b>Kommando</b> · /discord</div>
+    </div>
+
+    <div class="cmd-card" data-cat="server">
+      <div class="cmd-top">
+        <div style="display:flex; align-items:center; gap:14px;">
+          <div class="cmd-icon"><svg viewBox="0 0 24 24"><path d="M19.4 13a7.6 7.6 0 0 0 0-2l2-1.6-2-3.4-2.4 1a7.6 7.6 0 0 0-1.7-1l-.4-2.6h-4l-.4 2.6a7.6 7.6 0 0 0-1.7 1l-2.4-1-2 3.4 2 1.6a7.6 7.6 0 0 0 0 2l-2 1.6 2 3.4 2.4-1c.5.4 1.1.8 1.7 1l.4 2.6h4l.4-2.6c.6-.2 1.2-.6 1.7-1l2.4 1 2-3.4-2-1.6ZM12 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7Z"/></svg></div>
+          <span class="cmd-tag mono">/settings</span>
+        </div>
+        <span class="cat-pill">Server</span>
+      </div>
+      <h3>Inställningar</h3>
+      <p>Öppnar din personliga inställningsmeny — hantera saker som chattfilter, PVP-notiser och andra spelarval.</p>
+      <div class="cmd-usage"><b>Kommando</b> · /settings</div>
+    </div>
+
+  </div>
+
+  <div class="discord-cta">
+    <div>
+      <h2>Hänga med gänget?</h2>
+      <p>Gå med i Discord-servern för uppdateringar, regler, support och för att hitta folk att bygga eller slåss med.</p>
+    </div>
+    <button type="button" class="btn-discord discord-trigger">
+      <svg viewBox="0 0 24 24"><path d="M20.3 5.3A18 18 0 0 0 15.7 4l-.3.6a13 13 0 0 1 4 1.6c-1.7-.8-3.4-1.4-5.2-1.6a13 13 0 0 0-4.4 0c-1.8.2-3.5.8-5.2 1.6a13 13 0 0 1 4-1.6L8.3 4a18 18 0 0 0-4.6 1.3C1 9.7.3 14 .6 18.2a18 18 0 0 0 5.4 2.7l.7-1.1a12 12 0 0 1-2-1c.2-.1.3-.2.5-.3 3.9 1.8 8.1 1.8 12 0l.5.3a12 12 0 0 1-2 1l.7 1.1a18 18 0 0 0 5.4-2.7c.4-4.9-.8-9.1-2.8-12.9ZM8.6 15.4c-1 0-1.8-.9-1.8-2s.8-2 1.8-2 1.9.9 1.8 2c0 1.1-.8 2-1.8 2Zm6.8 0c-1 0-1.8-.9-1.8-2s.8-2 1.8-2 1.9.9 1.8 2c0 1.1-.8 2-1.8 2Z"/></svg>
+      Gå med på Discord
+    </button>
+  </div>
+</main>
+
+<footer>
+  NYTHERIS <span>♥</span> LIFESTEAL SMP — KOLLA TILLBAKA FÖR FLER KOMMANDON
+</footer>
+
+<div class="modal-overlay" id="discordModal">
+  <div class="modal-box">
+    <div class="modal-icon">
+      <svg viewBox="0 0 24 24"><path d="M20.3 5.3A18 18 0 0 0 15.7 4l-.3.6a13 13 0 0 1 4 1.6c-1.7-.8-3.4-1.4-5.2-1.6a13 13 0 0 0-4.4 0c-1.8.2-3.5.8-5.2 1.6a13 13 0 0 1 4-1.6L8.3 4a18 18 0 0 0-4.6 1.3C1 9.7.3 14 .6 18.2a18 18 0 0 0 5.4 2.7l.7-1.1a12 12 0 0 1-2-1c.2-.1.3-.2.5-.3 3.9 1.8 8.1 1.8 12 0l.5.3a12 12 0 0 1-2 1l.7 1.1a18 18 0 0 0 5.4-2.7c.4-4.9-.8-9.1-2.8-12.9ZM8.6 15.4c-1 0-1.8-.9-1.8-2s.8-2 1.8-2 1.9.9 1.8 2c0 1.1-.8 2-1.8 2Zm6.8 0c-1 0-1.8-.9-1.8-2s.8-2 1.8-2 1.9.9 1.8 2c0 1.1-.8 2-1.8 2Z"/></svg>
+    </div>
+    <h3>Du lämnar Nytheris</h3>
+    <p>Du är på väg till vår <span>Discord-server</span> — utanför hemsidan. Vill du fortsätta dit?</p>
+    <div class="modal-actions">
+      <button class="modal-cancel" id="modalCancel">Stanna kvar</button>
+      <a href="https://discord.gg/GGkChDgbNa" target="_blank" rel="noopener" class="modal-confirm" id="modalConfirm">
+        <svg viewBox="0 0 24 24" style="width:15px;height:15px;"><path d="M20.3 5.3A18 18 0 0 0 15.7 4l-.3.6a13 13 0 0 1 4 1.6c-1.7-.8-3.4-1.4-5.2-1.6a13 13 0 0 0-4.4 0c-1.8.2-3.5.8-5.2 1.6a13 13 0 0 1 4-1.6L8.3 4a18 18 0 0 0-4.6 1.3C1 9.7.3 14 .6 18.2a18 18 0 0 0 5.4 2.7l.7-1.1a12 12 0 0 1-2-1c.2-.1.3-.2.5-.3 3.9 1.8 8.1 1.8 12 0l.5.3a12 12 0 0 1-2 1l.7 1.1a18 18 0 0 0 5.4-2.7c.4-4.9-.8-9.1-2.8-12.9ZM8.6 15.4c-1 0-1.8-.9-1.8-2s.8-2 1.8-2 1.9.9 1.8 2c0 1.1-.8 2-1.8 2Zm6.8 0c-1 0-1.8-.9-1.8-2s.8-2 1.8-2 1.9.9 1.8 2c0 1.1-.8 2-1.8 2Z"/></svg>
+        Ja, fortsätt
+      </a>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Mobilmeny
+  const toggle = document.getElementById('navToggle');
+  const navList = document.getElementById('navList');
+  toggle.addEventListener('click', () => navList.classList.toggle('open'));
+  navList.querySelectorAll('a').forEach(a => a.addEventListener('click', () => navList.classList.remove('open')));
+
+  // Filter
+  const filterBtns = document.querySelectorAll('.filter-btn');
+  const cards = document.querySelectorAll('.cmd-card:not(.placeholder)');
+  filterBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      filterBtns.forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      const filter = btn.dataset.filter;
+      cards.forEach(card => {
+        card.classList.toggle('hidden', filter !== 'all' && card.dataset.cat !== filter);
+      });
+    });
+  });
+
+  // Discord-bekräftelse
+  const modal = document.getElementById('discordModal');
+  const modalCancel = document.getElementById('modalCancel');
+  const modalConfirm = document.getElementById('modalConfirm');
+
+  document.querySelectorAll('.discord-trigger').forEach(link => {
+    link.addEventListener('click', (e) => {
+      e.preventDefault();
+      navList.classList.remove('open');
+      modal.classList.add('open');
+    });
+  });
+
+  function closeModal(){ modal.classList.remove('open'); }
+  modalCancel.addEventListener('click', closeModal);
+  modal.addEventListener('click', (e) => { if(e.target === modal) closeModal(); });
+  modalConfirm.addEventListener('click', closeModal);
+  document.addEventListener('keydown', (e) => { if(e.key === 'Escape') closeModal(); });
+</script>
+
+</body>
+</html>
